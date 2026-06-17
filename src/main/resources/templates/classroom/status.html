@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Google Classroom - VidyarthiSathi')}">
+</head>
+<body>
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div th:replace="~{fragments/navbar :: topbar}"></div>
+    <div class="main-content">
+        <div class="content-body">
+
+                <h2><i class="bi bi-google"></i> Google Classroom Integration</h2>
+                <hr>
+
+                <div th:if="${connected}" class="alert alert-success">
+                    <i class="bi bi-check-circle-fill"></i> Connected to Google Classroom
+                </div>
+                <div th:if="!${connected}" class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle-fill"></i> Not connected to Google Classroom
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Actions</h5>
+                        <div class="d-flex gap-2">
+                            <a th:href="@{/oauth2/authorization/google}" class="btn btn-primary"
+                               th:classappend="${connected} ? 'disabled' : ''">
+                                <i class="bi bi-link-45deg"></i> Connect Google Classroom
+                            </a>
+                            <form th:action="@{/classroom/sync}" method="post"
+                                  th:if="${connected}">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-arrow-repeat"></i> Sync Now
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${lastSync != null}" class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Last Sync</h5>
+                        <p><strong>Time:</strong> <span th:text="${#temporals.format(lastSync.syncedAt, 'dd-MMM-yyyy HH:mm')}"></span></p>
+                        <p><strong>Status:</strong>
+                            <span th:if="${lastSync.status == 'SUCCESS'}" class="badge bg-success">Success</span>
+                            <span th:if="${lastSync.status == 'FAILED'}" class="badge bg-danger">Failed</span>
+                        </p>
+                        <p><strong>Courses Found:</strong> <span th:text="${lastSync.coursesFound}"></span></p>
+                        <p><strong>Assignments Synced:</strong> <span th:text="${lastSync.assignmentsSynced}"></span></p>
+                        <p><strong>Message:</strong> <span th:text="${lastSync.message}"></span></p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Sync History</h5>
+                        <div th:if="${#lists.isEmpty(syncHistory)}">
+                            <p class="text-muted">No sync history available.</p>
+                        </div>
+                        <table th:if="!${#lists.isEmpty(syncHistory)}" class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                    <th>Courses</th>
+                                    <th>Assignments</th>
+                                    <th>Message</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="log : ${syncHistory}">
+                                    <td th:text="${#temporals.format(log.syncedAt, 'dd-MMM-yyyy HH:mm')}"></td>
+                                    <td>
+                                        <span th:if="${log.status == 'SUCCESS'}" class="badge bg-success">Success</span>
+                                        <span th:if="${log.status == 'FAILED'}" class="badge bg-danger">Failed</span>
+                                    </td>
+                                    <td th:text="${log.coursesFound}"></td>
+                                    <td th:text="${log.assignmentsSynced}"></td>
+                                    <td th:text="${log.message}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5 class="card-title">How to Set Up</h5>
+                        <ol>
+                            <li>Go to the <a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a></li>
+                            <li>Create a new project or select an existing one</li>
+                            <li>Enable the Google Classroom API</li>
+                            <li>Create OAuth 2.0 credentials (Web application type)</li>
+                            <li>Add redirect URI: <code>http://localhost:8080/login/oauth2/code/google</code></li>
+                            <li>Copy the Client ID and Client Secret to <code>application.properties</code></li>
+                            <li>Click <strong>Connect Google Classroom</strong> and authorize</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+            <div th:replace="~{fragments/footer :: footer}">    </div>
+    </div>
+</body>
+</html>

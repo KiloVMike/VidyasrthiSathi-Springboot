@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Teacher Dashboard - VidyarthiSathi')}">
+</head>
+<body>
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div th:replace="~{fragments/navbar :: topbar}"></div>
+    <div class="main-content">
+        <div class="content-body">
+                <h4 class="mb-4">
+                    <i class="bi bi-speedometer2"></i>
+                    Welcome, <span sec:authentication="principal.fullName">Teacher</span>
+                </h4>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-bg-primary">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="bi bi-journal-text"></i> My Subjects</h5>
+                                <p class="display-6" th:text="${subjectsCount}">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-bg-warning">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="bi bi-clipboard-check"></i> Assignments</h5>
+                                <p class="display-6" th:text="${assignmentsCount}">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-bg-success">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="bi bi-people"></i> Students</h5>
+                                <p class="display-6" th:text="${studentCount}">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-bg-info">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="bi bi-megaphone"></i> Notices</h5>
+                                <p class="display-6">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>Quick Actions</h5>
+                            </div>
+                            <div class="card-body">
+                                <a th:href="@{/teacher/assignments/new}" class="btn btn-primary me-2 mb-2">
+                                    <i class="bi bi-plus-circle"></i> Create Assignment
+                                </a>
+                                <a th:href="@{/teacher/assignments}" class="btn btn-outline-primary me-2 mb-2">
+                                    <i class="bi bi-clipboard-check"></i> Manage Assignments
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

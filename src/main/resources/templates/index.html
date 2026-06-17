@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('VidyarthiSathi - Student Dashboard')}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: topbar}"></div>
+
+    <div class="container mt-5 pt-5">
+        <div class="text-center my-5">
+            <h1 class="display-4"><i class="bi bi-book"></i> VidyarthiSathi</h1>
+            <p class="lead">Your Complete Student Academic Dashboard</p>
+        </div>
+
+        <div sec:authorize="!isAuthenticated()" class="row justify-content-center">
+            <div class="col-md-8 text-center">
+                <p>Manage your academics in one place — assignments, attendance, exams, timetable, and more.</p>
+                <div class="mt-4">
+                    <a th:href="@{/login}" class="btn btn-primary btn-lg me-3">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </a>
+                    <a th:href="@{/register}" class="btn btn-outline-primary btn-lg">
+                        <i class="bi bi-person-plus"></i> Register
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div sec:authorize="isAuthenticated()" class="row justify-content-center">
+            <div class="col-md-8 text-center">
+                <p>Welcome back, <strong sec:authentication="principal.fullName">User</strong>!</p>
+                <a th:href="@{/admin/dashboard}" sec:authorize="hasRole('ROLE_ADMIN')" class="btn btn-primary btn-lg">
+                    Go to Dashboard
+                </a>
+                <a th:href="@{/teacher/dashboard}" sec:authorize="hasRole('ROLE_TEACHER')" class="btn btn-primary btn-lg">
+                    Go to Dashboard
+                </a>
+                <a th:href="@{/student/dashboard}" sec:authorize="hasRole('ROLE_STUDENT')" class="btn btn-primary btn-lg">
+                    Go to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <div class="row mt-5 g-4">
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-clipboard-check display-6 text-primary"></i>
+                        <h5 class="card-title mt-2">Assignments</h5>
+                        <p class="card-text">Track and manage your assignments with deadlines and priorities.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-calendar-check display-6 text-success"></i>
+                        <h5 class="card-title mt-2">Attendance</h5>
+                        <p class="card-text">View your attendance records subject-wise with percentages.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-trophy display-6 text-warning"></i>
+                        <h5 class="card-title mt-2">Exams & Marks</h5>
+                        <p class="card-text">View exam schedules, results, and subject-wise marks.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head('Student Dashboard - VidyarthiSathi')}">
+</head>
+<body>
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div th:replace="~{fragments/navbar :: topbar}"></div>
+    <div class="main-content">
+        <div class="content-body">
+                <h4 class="mb-4">
+                    <i class="bi bi-speedometer2"></i>
+                    Welcome, <span sec:authentication="principal.fullName">Student</span>
+                </h4>
+
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <small class="text-muted">Roll Number</small>
+                                <p class="fw-bold mb-0" th:text="${rollNumber != null ? rollNumber : 'Not set'}">CS001</p>
+                            </div>
+                            <div class="col-md-3">
+                                <small class="text-muted">Semester</small>
+                                <p class="fw-bold mb-0" th:text="${semester != null ? 'Semester ' + semester : 'Not set'}">3</p>
+                            </div>
+                            <div class="col-md-3">
+                                <small class="text-muted">Branch</small>
+                                <p class="fw-bold mb-0" th:text="${branch != null ? branch : 'Not set'}">CSE</p>
+                            </div>
+                            <div class="col-md-3">
+                                <small class="text-muted">Subjects</small>
+                                <p class="fw-bold mb-0" th:text="${totalSubjects != null ? totalSubjects : '0'}">6</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-bg-primary">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="bi bi-journal-text"></i> Subjects</h5>
+                                <p class="display-6" th:text="${totalSubjects != null ? totalSubjects : '0'}">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-bg-warning">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="bi bi-clock"></i> Pending</h5>
+                                <p class="display-6" th:text="${pendingAssignments}">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-bg-success">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="bi bi-check-circle"></i> Completed</h5>
+                                <p class="display-6" th:text="${completedAssignments}">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-bg-info">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="bi bi-calendar-check"></i> Attendance</h5>
+                                <p class="display-6" th:text="${attendancePercentage} + '%'">0%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between">
+                                <h5><i class="bi bi-megaphone"></i> Recent Notices</h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-muted">No notices yet.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between">
+                                <h5><i class="bi bi-clipboard-check"></i> Upcoming Deadlines</h5>
+                                <a th:href="@{/student/assignments}" class="btn btn-sm btn-outline-primary">View All</a>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-muted">No upcoming deadlines.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Manage Exams - VidyarthiSathi')}">
+</head>
+<body>
+<div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div th:replace="~{fragments/navbar :: topbar}"></div>
+    <div class="main-content">
+        <div class="content-body">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4><i class="bi bi-trophy"></i> Manage Exams</h4>
+                <a th:href="@{/teacher/exams/new}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Add Exam</a>
+            </div>
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <input type="text" name="search" class="form-control" placeholder="Search..." th:value="${search}">
+                        </div>
+                        <div class="col-md-3">
+                            <select name="semester" class="form-select">
+                                <option value="">All Semesters</option>
+                                <option th:each="i : ${#numbers.sequence(1, 8)}" th:value="${i}"
+                                        th:text="'Sem ' + ${i}" th:selected="${selectedSemester == i}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-outline-primary w-100" type="submit"><i class="bi bi-search"></i></button>
+                        </div>
+                    </form>
+                    <table class="table table-hover">
+                        <thead><tr><th>Name</th><th>Subject</th><th>Date</th><th>Max Marks</th><th>Semester</th><th>Actions</th></tr></thead>
+                        <tbody>
+                            <tr th:each="e : ${exams}">
+                                <td th:text="${e.examName}"></td>
+                                <td th:text="${e.subject.subjectName}"></td>
+                                <td th:text="${#temporals.format(e.examDate, 'dd-MMM-yyyy')}"></td>
+                                <td th:text="${e.maxMarks}"></td>
+                                <td><span class="badge bg-info" th:text="'Sem ' + ${e.semester}"></span></td>
+                                <td>
+                                    <a th:href="@{/teacher/exams/marks/{id}(id=${e.id})}" class="btn btn-sm btn-outline-success" title="Marks"><i class="bi bi-bar-chart"></i></a>
+                                    <a th:href="@{/teacher/exams/edit/{id}(id=${e.id})}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                    <a th:href="@{/teacher/exams/delete/{id}(id=${e.id})}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete?')"><i class="bi bi-trash"></i></a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(exams)}"><td colspan="6" class="text-center text-muted">No exams found.</td></tr>
+                        </tbody>
+                    </table>
+                    <nav th:if="${totalPages > 1}">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                                <a class="page-link" th:href="@{/teacher/exams(page=${currentPage - 1}, search=${search}, semester=${selectedSemester})}">Previous</a>
+                            </li>
+                            <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                                th:classappend="${i == currentPage} ? 'active'">
+                                <a class="page-link" th:href="@{/teacher/exams(page=${i}, search=${search}, semester=${selectedSemester})}" th:text="${i+1}"></a>
+                            </li>
+                            <li class="page-item" th:classappend="${currentPage >= totalPages - 1} ? 'disabled'">
+                                <a class="page-link" th:href="@{/teacher/exams(page=${currentPage + 1}, search=${search}, semester=${selectedSemester})}">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+            </div>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

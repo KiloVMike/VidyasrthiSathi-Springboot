@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Manage Attendance - VidyarthiSathi')}">
+</head>
+<body>
+<div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div th:replace="~{fragments/navbar :: topbar}"></div>
+    <div class="main-content">
+        <div class="content-body">
+            <h4 class="mb-4"><i class="bi bi-calendar-check"></i> Manage Attendance</h4>
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <select name="subjectId" class="form-select" onchange="this.form.submit()">
+                                <option value="">Select Subject</option>
+                                <option th:each="s : ${subjects}" th:value="${s.id}"
+                                        th:text="${s.subjectName}"
+                                        th:selected="${selectedSubject != null && selectedSubject.id == s.id}"></option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div th:if="${selectedSubject != null}" class="card">
+                <div class="card-header">
+                    <h5 th:text="'Attendance for ' + ${selectedSubject.subjectName}"></h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-hover">
+                        <thead><tr><th>Student</th><th>Total Classes</th><th>Attended</th><th>%</th><th>Actions</th></tr></thead>
+                        <tbody>
+                            <tr th:each="s : ${students}">
+                                <td th:text="${s.fullName}"></td>
+                                <td th:text="${attendanceMap.get(s.id)?.totalClasses ?: 0}">0</td>
+                                <td th:text="${attendanceMap.get(s.id)?.attendedClasses ?: 0}">0</td>
+                                <td>
+                                    <span th:text="${attendanceMap.get(s.id)?.attendancePercentage ?: 0} + '%'"></span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                                            data-bs-target="#attendanceModal"
+                                            th:attr="data-student-id=${s.id}, data-student-name=${s.fullName}">
+                                        <i class="bi bi-pencil"></i> Update
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+</div>
+
+<div class="modal fade" id="attendanceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form th:action="@{/teacher/attendance/save}" method="post">
+                <div class="modal-header"><h5 class="modal-title">Update Attendance</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <input type="hidden" name="subjectId" th:value="${selectedSubject?.id}">
+                    <input type="hidden" name="studentId" id="modalStudentId">
+                    <p>Student: <strong id="modalStudentName"></strong></p>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Total Classes</label>
+                            <input type="number" name="totalClasses" class="form-control" min="1" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Attended Classes</label>
+                            <input type="number" name="attendedClasses" class="form-control" min="0" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+            </div>
+    </div>
+    <script>
+document.getElementById('attendanceModal')?.addEventListener('show.bs.modal', function (event) {
+    var btn = event.relatedTarget;
+    document.getElementById('modalStudentId').value = btn.getAttribute('data-student-id');
+    document.getElementById('modalStudentName').textContent = btn.getAttribute('data-student-name');
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    </div>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</div>
+</body>
+</html>

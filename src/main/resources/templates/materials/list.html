@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Study Materials - VidyarthiSathi')}">
+</head>
+<body>
+<div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div th:replace="~{fragments/navbar :: topbar}"></div>
+    <div class="main-content">
+        <div class="content-body">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4><i class="bi bi-folder"></i> Study Materials</h4>
+                <a th:href="@{/teacher/materials/new}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Add Material</a>
+            </div>
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row g-3 mb-3">
+                        <div class="col-md-4"><input type="text" name="search" class="form-control" placeholder="Search..." th:value="${search}"></div>
+                        <div class="col-md-3">
+                            <select name="subjectId" class="form-select">
+                                <option value="">All Subjects</option>
+                                <option th:each="s : ${subjects}" th:value="${s.id}" th:text="${s.subjectName}"
+                                        th:selected="${selectedSubjectId == s.id}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2"><button class="btn btn-outline-primary w-100"><i class="bi bi-search"></i></button></div>
+                    </form>
+                    <table class="table table-hover">
+                        <thead><tr><th>Title</th><th>Subject</th><th>Link</th><th>Uploaded By</th><th>Actions</th></tr></thead>
+                        <tbody>
+                            <tr th:each="m : ${materials}">
+                                <td th:text="${m.title}"></td>
+                                <td th:text="${m.subject?.subjectName ?: 'General'}"></td>
+                                <td>
+                                    <a th:if="${m.externalLink}" th:href="${m.externalLink}" target="_blank" class="btn btn-sm btn-outline-info"><i class="bi bi-link-45deg"></i> Open</a>
+                                    <span th:unless="${m.externalLink}" class="text-muted">N/A</span>
+                                </td>
+                                <td th:text="${m.uploadedBy.fullName}"></td>
+                                <td>
+                                    <a th:href="@{/teacher/materials/edit/{id}(id=${m.id})}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                    <a th:href="@{/teacher/materials/delete/{id}(id=${m.id})}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete?')"><i class="bi bi-trash"></i></a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(materials)}"><td colspan="5" class="text-center text-muted">No materials found.</td></tr>
+                        </tbody>
+                    </table>
+                    <nav th:if="${totalPages > 1}">
+                        <ul class="pagination">
+                            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                                <a class="page-link" th:href="@{/teacher/materials(page=${currentPage - 1}, search=${search}, subjectId=${selectedSubjectId})}">Previous</a>
+                            </li>
+                            <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                                th:classappend="${i == currentPage} ? 'active'">
+                                <a class="page-link" th:href="@{/teacher/materials(page=${i}, search=${search}, subjectId=${selectedSubjectId})}" th:text="${i+1}"></a>
+                            </li>
+                            <li class="page-item" th:classappend="${currentPage >= totalPages - 1} ? 'disabled'">
+                                <a class="page-link" th:href="@{/teacher/materials(page=${currentPage + 1}, search=${search}, subjectId=${selectedSubjectId})}">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+            </div>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

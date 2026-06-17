@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<div th:fragment="sidebar" class="sidebar bg-dark text-white p-3">
+    <h5 class="text-center mb-4">
+        <i class="bi bi-person-circle"></i>
+        <span sec:authentication="principal.fullName">User</span>
+    </h5>
+    <hr>
+    <ul class="nav nav-pills flex-column">
+        <li class="nav-item">
+            <a th:href="@{/}" class="nav-link text-white">
+                <i class="bi bi-house-door"></i> Home
+            </a>
+        </li>
+
+        <div sec:authorize="hasRole('ROLE_ADMIN')">
+            <li class="nav-item">
+                <a th:href="@{/admin/dashboard}" class="nav-link text-white">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/admin/subjects}" class="nav-link text-white">
+                    <i class="bi bi-journal-text"></i> Subjects
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/admin/timetable}" class="nav-link text-white">
+                    <i class="bi bi-table"></i> Timetable
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/admin/notices}" class="nav-link text-white">
+                    <i class="bi bi-megaphone"></i> Notices
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/reports/admin}" class="nav-link text-white">
+                    <i class="bi bi-file-earmark-bar-graph"></i> Reports
+                </a>
+            </li>
+        </div>
+
+        <div sec:authorize="hasRole('ROLE_TEACHER')">
+            <li class="nav-item">
+                <a th:href="@{/teacher/dashboard}" class="nav-link text-white">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/teacher/subjects}" class="nav-link text-white">
+                    <i class="bi bi-journal-text"></i> Subjects
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/classroom}" class="nav-link text-white">
+                    <i class="bi bi-google"></i> Google Classroom
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/teacher/assignments}" class="nav-link text-white">
+                    <i class="bi bi-clipboard-check"></i> Assignments
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/teacher/attendance}" class="nav-link text-white">
+                    <i class="bi bi-calendar-check"></i> Attendance
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/teacher/exams}" class="nav-link text-white">
+                    <i class="bi bi-trophy"></i> Exams & Marks
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/teacher/notices}" class="nav-link text-white">
+                    <i class="bi bi-megaphone"></i> Notices
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/teacher/materials}" class="nav-link text-white">
+                    <i class="bi bi-folder"></i> Study Materials
+                </a>
+            </li>
+        </div>
+
+        <div sec:authorize="hasRole('ROLE_STUDENT')">
+            <li class="nav-item">
+                <a th:href="@{/student/dashboard}" class="nav-link text-white">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/student/subjects}" class="nav-link text-white">
+                    <i class="bi bi-journal-text"></i> Subjects
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/classroom}" class="nav-link text-white">
+                    <i class="bi bi-google"></i> Google Classroom
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/student/assignments}" class="nav-link text-white">
+                    <i class="bi bi-clipboard-check"></i> My Assignments
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/student/attendance}" class="nav-link text-white">
+                    <i class="bi bi-calendar-check"></i> My Attendance
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/student/exams}" class="nav-link text-white">
+                    <i class="bi bi-trophy"></i> Exams & Marks
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/student/timetable}" class="nav-link text-white">
+                    <i class="bi bi-table"></i> Timetable
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/student/notices}" class="nav-link text-white">
+                    <i class="bi bi-megaphone"></i> Notices
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/student/materials}" class="nav-link text-white">
+                    <i class="bi bi-folder"></i> Study Materials
+                </a>
+            </li>
+        </div>
+    </ul>
+
+    <hr class="mt-auto">
+    <form th:action="@{/logout}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </button>
+    </form>
+</div>
+</html>

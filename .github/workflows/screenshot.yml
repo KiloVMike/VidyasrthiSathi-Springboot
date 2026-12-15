@@ -244,7 +244,7 @@ jobs:
           await browser.close();
           console.log('done:', fs.readdirSync('screenshots').sort());
           EOF
-          nohup java -jar target/vidyarthi-sathi-0.0.1-SNAPSHOT.jar > app.log 2>&1 &
+          SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/vidyarthi_sathi?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true' nohup java -jar target/vidyarthi-sathi-0.0.1-SNAPSHOT.jar > app.log 2>&1 &
           for i in $(seq 1 90); do curl -sf http://127.0.0.1:8080/login > /dev/null && break || sleep 2; done
           if ! curl -sf http://127.0.0.1:8080/login > /dev/null; then echo "--- app.log ---"; cat app.log; exit 1; fi
           curl -s -o /dev/null -w "app http:%{http_code}\n" http://127.0.0.1:8080/login || true

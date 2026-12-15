@@ -134,15 +134,7 @@ jobs:
             await admin.waitForTimeout(3000);
             console.log('seeded subject, at', admin.url());
           } catch (e) { console.log('FAILED seed subject', e.message); }
-          try {
-            await admin.goto(BASE + '/admin/notices/new', { waitUntil: 'domcontentloaded', timeout: 60000 });
-            await admin.fill('input[name="title"]', 'Welcome to VidyarthiSathi');
-            await selectFirstReal(admin.locator('select[name="category"]'));
-            await admin.fill('textarea[name="content"]', 'All students please check your timetable and subjects for this semester.');
-            await admin.locator('form[action="/admin/notices/save"] button[type="submit"]').first().click();
-            await admin.waitForTimeout(3000);
-            console.log('seeded notice, at', admin.url());
-          } catch (e) { console.log('FAILED seed notice', e.message); }
+          console.log('notice_form_posts_to_teacher_save_seeded_later_as_teacher');
           try {
             await admin.goto(BASE + '/admin/timetable/new', { waitUntil: 'domcontentloaded', timeout: 60000 });
             await selectFirstReal(admin.locator('select[name="dayOfWeek"]'));
@@ -203,6 +195,15 @@ jobs:
             await teacher.waitForTimeout(3000);
             console.log('seeded material, at', teacher.url());
           } catch (e) { console.log('FAILED seed material', e.message); }
+          try {
+            await teacher.goto(BASE + '/teacher/notices/new', { waitUntil: 'domcontentloaded', timeout: 60000 });
+            await teacher.fill('input[name="title"]', 'Welcome to VidyarthiSathi');
+            await selectFirstReal(teacher.locator('select[name="category"]'));
+            await teacher.fill('textarea[name="content"]', 'All students please check your timetable and subjects for this semester.');
+            await teacher.locator('form[action="/teacher/notices/save"] button[type="submit"]').first().click();
+            await teacher.waitForTimeout(3000);
+            console.log('seeded notice, at', teacher.url());
+          } catch (e) { console.log('FAILED seed notice', e.message); }
           await shotRoute(teacher, '/teacher/dashboard', 'teacher-dashboard.png');
           await shotRoute(teacher, '/teacher/subjects', 'teacher-subjects.png');
           await shotRoute(teacher, '/teacher/subjects/new', 'teacher-subject-form.png');

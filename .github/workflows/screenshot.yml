@@ -1,0 +1,258 @@
+name: Frontend Screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: admin
+          MYSQL_DATABASE: vidyarthi_sathi
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -u root -padmin"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+          cache: "maven"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Playwright
+        run: |
+          mkdir -p screenshot-tool screenshots
+          cd screenshot-tool
+          npm init -y
+          npm install playwright
+          npx playwright install --with-deps chromium
+
+      - name: Build app
+        run: |
+          chmod +x mvnw
+          ./mvnw -DskipTests package
+
+      - name: Run app and take screenshots
+        run: |
+          cat > screenshot-tool/shoot.mjs <<'EOF'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs';
+          const BASE = 'http://127.0.0.1:8080';
+          fs.mkdirSync('screenshots', { recursive: true });
+          const browser = await chromium.launch();
+
+          async function shot(page, file) {
+            try { await page.screenshot({ path: `screenshots/${file}`, fullPage: true }); }
+            catch (e) {
+              console.log('fullpage fallback', file, e.message);
+              await page.screenshot({ path: `screenshots/${file}`, fullPage: false });
+            }
+            console.log('saved', file);
+          }
+          async function shotRoute(page, path, file) {
+            try {
+              const resp = await page.goto(BASE + path, { waitUntil: 'domcontentloaded', timeout: 60000 });
+              await page.waitForTimeout(3500);
+              console.log('route', path, 'status', resp ? resp.status() : 'n/a', 'final', page.url());
+              await shot(page, file);
+            } catch (e) { console.log('FAILED route', path, e.message); }
+          }
+          async function selectFirstReal(locator) {
+            try {
+              const n = await locator.locator('option').count();
+              if (n > 1) await locator.selectOption({ index: 1 });
+            } catch (e) { console.log('selectFirstReal failed', e.message); }
+          }
+          async function login(ctx, email, password) {
+            const page = await ctx.newPage();
+            await page.goto(BASE + '/login', { waitUntil: 'domcontentloaded', timeout: 60000 });
+            await page.fill('input[name="username"]', email);
+            await page.fill('input[name="password"]', password);
+            await Promise.all([
+              page.waitForURL(/dashboard/, { timeout: 30000 }).catch(() => console.log('login waitURL timeout for', email, 'at', page.url())),
+              page.locator('button[type="submit"]').first().click(),
+            ]);
+            console.log('logged in', email, 'at', page.url());
+            return page;
+          }
+          async function register(name, email, password, role) {
+            const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+            const page = await ctx.newPage();
+            try {
+              await page.goto(BASE + '/register', { waitUntil: 'domcontentloaded', timeout: 60000 });
+              await page.fill('#fullName', name);
+              await page.fill('#email', email);
+              await page.fill('#password', password);
+              await page.fill('#confirmPassword', password);
+              await page.selectOption('#role', role);
+              await page.locator('button[type="submit"]').first().click();
+              await page.waitForTimeout(3500);
+              console.log('registered', email, 'at', page.url());
+            } catch (e) { console.log('FAILED register', email, e.message); }
+            await ctx.close();
+          }
+
+          // ---- Public pages ----
+          const pub = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+          const pubPage = await pub.newPage();
+          await shotRoute(pubPage, '/', 'home.png');
+          await shotRoute(pubPage, '/login', 'login.png');
+          await shotRoute(pubPage, '/register', 'register.png');
+          await pub.close();
+
+          // ---- Demo teacher + student (ephemeral cloud DB only) ----
+          await register('Demo Teacher', 'teacher@demo.com', 'teacher123', 'ROLE_TEACHER');
+          await register('Demo Student', 'student@demo.com', 'student123', 'ROLE_STUDENT');
+
+          // ---- Admin ----
+          const adminCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+          const admin = await login(adminCtx, 'admin@vidyarthisathi.com', 'admin123');
+          try {
+            await admin.goto(BASE + '/admin/subjects/new', { waitUntil: 'domcontentloaded', timeout: 60000 });
+            await admin.fill('#subjectCode', 'CS101');
+            await admin.fill('#subjectName', 'Data Structures');
+            await admin.locator('#semester').selectOption('1');
+            await admin.fill('#credits', '4');
+            await selectFirstReal(admin.locator('#facultyId'));
+            await admin.locator('button[type="submit"]').first().click();
+            await admin.waitForTimeout(3000);
+            console.log('seeded subject, at', admin.url());
+          } catch (e) { console.log('FAILED seed subject', e.message); }
+          try {
+            await admin.goto(BASE + '/admin/notices/new', { waitUntil: 'domcontentloaded', timeout: 60000 });
+            await admin.fill('input[name="title"]', 'Welcome to VidyarthiSathi');
+            await selectFirstReal(admin.locator('select[name="category"]'));
+            await admin.fill('textarea[name="content"]', 'All students please check your timetable and subjects for this semester.');
+            await admin.locator('button[type="submit"]').first().click();
+            await admin.waitForTimeout(3000);
+            console.log('seeded notice, at', admin.url());
+          } catch (e) { console.log('FAILED seed notice', e.message); }
+          try {
+            await admin.goto(BASE + '/admin/timetable/new', { waitUntil: 'domcontentloaded', timeout: 60000 });
+            await selectFirstReal(admin.locator('select[name="dayOfWeek"]'));
+            await admin.fill('input[name="startTime"]', '09:00');
+            await admin.fill('input[name="endTime"]', '10:00');
+            await admin.fill('input[name="room"]', 'Room 101');
+            await selectFirstReal(admin.locator('select[name="subject"]'));
+            await selectFirstReal(admin.locator('select[name="faculty"]'));
+            await admin.locator('button[type="submit"]').first().click();
+            await admin.waitForTimeout(3000);
+            console.log('seeded timetable, at', admin.url());
+          } catch (e) { console.log('FAILED seed timetable', e.message); }
+          await shotRoute(admin, '/admin/dashboard', 'admin-dashboard.png');
+          await shotRoute(admin, '/admin/subjects', 'admin-subjects.png');
+          await shotRoute(admin, '/admin/subjects/new', 'admin-subject-form.png');
+          await shotRoute(admin, '/admin/notices', 'admin-notices.png');
+          await shotRoute(admin, '/admin/notices/new', 'admin-notice-form.png');
+          await shotRoute(admin, '/admin/timetable', 'admin-timetable.png');
+          await shotRoute(admin, '/admin/timetable/new', 'admin-timetable-form.png');
+          await shotRoute(admin, '/reports/admin', 'reports-admin.png');
+          await shotRoute(admin, '/reports/attendance', 'reports-attendance.png');
+          await shotRoute(admin, '/reports/assignments', 'reports-assignments.png');
+          await shotRoute(admin, '/reports/marks', 'reports-marks.png');
+          await shotRoute(admin, '/classroom', 'classroom-status.png');
+          await adminCtx.close();
+
+          // ---- Teacher ----
+          const teacherCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+          const teacher = await login(teacherCtx, 'teacher@demo.com', 'teacher123');
+          try {
+            await teacher.goto(BASE + '/teacher/assignments/new', { waitUntil: 'domcontentloaded', timeout: 60000 });
+            await teacher.fill('input[name="title"]', 'Homework 1 - Arrays');
+            await teacher.fill('textarea[name="description"]', 'Implement array reversal and explain its time complexity.');
+            await selectFirstReal(teacher.locator('select[name="subjectId"]'));
+            await teacher.fill('input[name="dueDate"]', '2026-12-20');
+            await teacher.locator('button[type="submit"]').first().click();
+            await teacher.waitForTimeout(3000);
+            console.log('seeded assignment, at', teacher.url());
+          } catch (e) { console.log('FAILED seed assignment', e.message); }
+          try {
+            await teacher.goto(BASE + '/teacher/exams/new', { waitUntil: 'domcontentloaded', timeout: 60000 });
+            await teacher.fill('input[name="examName"]', 'Mid-Term Examination');
+            await selectFirstReal(teacher.locator('select[name="subject"]'));
+            await teacher.fill('input[name="examDate"]', '2026-12-20');
+            await teacher.fill('input[name="maxMarks"]', '100');
+            try { await teacher.locator('select[name="semester"]').selectOption('1'); } catch {}
+            await teacher.locator('button[type="submit"]').first().click();
+            await teacher.waitForTimeout(3000);
+            console.log('seeded exam, at', teacher.url());
+          } catch (e) { console.log('FAILED seed exam', e.message); }
+          try {
+            await teacher.goto(BASE + '/teacher/materials/new', { waitUntil: 'domcontentloaded', timeout: 60000 });
+            await teacher.fill('input[name="title"]', 'Array Notes');
+            await selectFirstReal(teacher.locator('select[name="subject"]'));
+            await teacher.fill('textarea[name="description"]', 'Introduction to arrays and common operations.');
+            await teacher.fill('input[name="externalLink"]', 'https://example.com/array-notes');
+            await teacher.locator('button[type="submit"]').first().click();
+            await teacher.waitForTimeout(3000);
+            console.log('seeded material, at', teacher.url());
+          } catch (e) { console.log('FAILED seed material', e.message); }
+          await shotRoute(teacher, '/teacher/dashboard', 'teacher-dashboard.png');
+          await shotRoute(teacher, '/teacher/subjects', 'teacher-subjects.png');
+          await shotRoute(teacher, '/teacher/subjects/new', 'teacher-subject-form.png');
+          await shotRoute(teacher, '/teacher/assignments', 'teacher-assignments.png');
+          await shotRoute(teacher, '/teacher/assignments/new', 'teacher-assignment-form.png');
+          await shotRoute(teacher, '/teacher/attendance', 'teacher-attendance.png');
+          await shotRoute(teacher, '/teacher/exams', 'teacher-exams.png');
+          await shotRoute(teacher, '/teacher/exams/new', 'teacher-exam-form.png');
+          try {
+            await teacher.goto(BASE + '/teacher/exams', { waitUntil: 'domcontentloaded', timeout: 60000 });
+            await teacher.waitForTimeout(2500);
+            const href = await teacher.locator('a[href*="/teacher/exams/marks/"]').first().getAttribute('href');
+            console.log('marks href:', href);
+            if (href) {
+              const resp = await teacher.goto(BASE + href, { waitUntil: 'domcontentloaded', timeout: 60000 });
+              await teacher.waitForTimeout(3500);
+              console.log('route marks status', resp ? resp.status() : 'n/a', 'final', teacher.url());
+              await shot(teacher, 'teacher-exams-marks.png');
+            } else { console.log('FAILED marks: no exam link found'); }
+          } catch (e) { console.log('FAILED marks page', e.message); }
+          await shotRoute(teacher, '/teacher/materials', 'teacher-materials.png');
+          await shotRoute(teacher, '/teacher/materials/new', 'teacher-material-form.png');
+          await shotRoute(teacher, '/teacher/notices', 'teacher-notices.png');
+          await shotRoute(teacher, '/teacher/notices/new', 'teacher-notice-form.png');
+          await teacherCtx.close();
+
+          // ---- Student ----
+          const studentCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+          const student = await login(studentCtx, 'student@demo.com', 'student123');
+          await shotRoute(student, '/student/dashboard', 'student-dashboard.png');
+          await shotRoute(student, '/student/subjects', 'student-subjects.png');
+          await shotRoute(student, '/student/assignments', 'student-assignments.png');
+          await shotRoute(student, '/student/attendance', 'student-attendance.png');
+          await shotRoute(student, '/student/exams', 'student-exams.png');
+          await shotRoute(student, '/student/materials', 'student-materials.png');
+          await shotRoute(student, '/student/notices', 'student-notices.png');
+          await shotRoute(student, '/student/timetable', 'student-timetable.png');
+          await studentCtx.close();
+
+          await browser.close();
+          console.log('done:', fs.readdirSync('screenshots').sort());
+          EOF
+          nohup java -jar target/vidyarthi-sathi-0.0.1-SNAPSHOT.jar > app.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://127.0.0.1:8080/login > /dev/null && break || sleep 2; done
+          if ! curl -sf http://127.0.0.1:8080/login > /dev/null; then echo "--- app.log ---"; cat app.log; exit 1; fi
+          curl -s -o /dev/null -w "app http:%{http_code}\n" http://127.0.0.1:8080/login || true
+          node screenshot-tool/shoot.mjs || (echo "--- app.log tail ---"; tail -100 app.log; exit 1)
+          ls -lh screenshots/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VidyasrthiSathi-frontend-screenshots
+          path: screenshots/
+          if-no-files-found: error

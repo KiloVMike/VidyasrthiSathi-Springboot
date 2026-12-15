@@ -69,6 +69,7 @@ jobs:
               const resp = await page.goto(BASE + path, { waitUntil: 'domcontentloaded', timeout: 60000 });
               await page.waitForTimeout(3500);
               console.log('route', path, 'status', resp ? resp.status() : 'n/a', 'final', page.url());
+            if (page.url().includes('/login')) console.log('AUTH-FAILED route redirected to login:', path);
               await shot(page, file);
             } catch (e) { console.log('FAILED route', path, e.message); }
           }
@@ -129,7 +130,7 @@ jobs:
             await admin.locator('#semester').selectOption('1');
             await admin.fill('#credits', '4');
             await selectFirstReal(admin.locator('#facultyId'));
-            await admin.locator('button[type="submit"]').first().click();
+            await admin.locator('form[action="/admin/subjects/save"] button[type="submit"]').first().click();
             await admin.waitForTimeout(3000);
             console.log('seeded subject, at', admin.url());
           } catch (e) { console.log('FAILED seed subject', e.message); }
@@ -138,7 +139,7 @@ jobs:
             await admin.fill('input[name="title"]', 'Welcome to VidyarthiSathi');
             await selectFirstReal(admin.locator('select[name="category"]'));
             await admin.fill('textarea[name="content"]', 'All students please check your timetable and subjects for this semester.');
-            await admin.locator('button[type="submit"]').first().click();
+            await admin.locator('form[action="/admin/notices/save"] button[type="submit"]').first().click();
             await admin.waitForTimeout(3000);
             console.log('seeded notice, at', admin.url());
           } catch (e) { console.log('FAILED seed notice', e.message); }
@@ -150,7 +151,7 @@ jobs:
             await admin.fill('input[name="room"]', 'Room 101');
             await selectFirstReal(admin.locator('select[name="subject"]'));
             await selectFirstReal(admin.locator('select[name="faculty"]'));
-            await admin.locator('button[type="submit"]').first().click();
+            await admin.locator('form[action="/admin/timetable/save"] button[type="submit"]').first().click();
             await admin.waitForTimeout(3000);
             console.log('seeded timetable, at', admin.url());
           } catch (e) { console.log('FAILED seed timetable', e.message); }
@@ -177,7 +178,7 @@ jobs:
             await teacher.fill('textarea[name="description"]', 'Implement array reversal and explain its time complexity.');
             await selectFirstReal(teacher.locator('select[name="subjectId"]'));
             await teacher.fill('input[name="dueDate"]', '2026-12-20');
-            await teacher.locator('button[type="submit"]').first().click();
+            await teacher.locator('form[action="/teacher/assignments/save"] button[type="submit"]').first().click();
             await teacher.waitForTimeout(3000);
             console.log('seeded assignment, at', teacher.url());
           } catch (e) { console.log('FAILED seed assignment', e.message); }
@@ -188,7 +189,7 @@ jobs:
             await teacher.fill('input[name="examDate"]', '2026-12-20');
             await teacher.fill('input[name="maxMarks"]', '100');
             try { await teacher.locator('select[name="semester"]').selectOption('1'); } catch {}
-            await teacher.locator('button[type="submit"]').first().click();
+            await teacher.locator('form[action="/teacher/exams/save"] button[type="submit"]').first().click();
             await teacher.waitForTimeout(3000);
             console.log('seeded exam, at', teacher.url());
           } catch (e) { console.log('FAILED seed exam', e.message); }
@@ -198,7 +199,7 @@ jobs:
             await selectFirstReal(teacher.locator('select[name="subject"]'));
             await teacher.fill('textarea[name="description"]', 'Introduction to arrays and common operations.');
             await teacher.fill('input[name="externalLink"]', 'https://example.com/array-notes');
-            await teacher.locator('button[type="submit"]').first().click();
+            await teacher.locator('form[action="/teacher/materials/save"] button[type="submit"]').first().click();
             await teacher.waitForTimeout(3000);
             console.log('seeded material, at', teacher.url());
           } catch (e) { console.log('FAILED seed material', e.message); }

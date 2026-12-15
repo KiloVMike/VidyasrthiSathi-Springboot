@@ -40,7 +40,8 @@ jobs:
           cd screenshot-tool
           npm init -y
           npm install playwright
-          npx playwright install --with-deps chromium
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list || true
+          npx playwright install --with-deps chromium || npx playwright install chromium
 
       - name: Build app
         run: |
